@@ -1,6 +1,8 @@
 import { useState } from 'react';
 
 export default function AdminForm() {
+  const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://192.168.1.14:5000';
+  
   const [formData, setFormData] = useState({
     studentName: '',
     registrationNumber: '',
@@ -37,6 +39,7 @@ export default function AdminForm() {
     }
 
     // Email validation
+    // eslint-disable-next-line no-useless-escape
     if (!/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(formData.email)) {
       newErrors.email = 'Please enter a valid email address';
     }
@@ -69,7 +72,16 @@ export default function AdminForm() {
     const validationErrors = validateForm();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      alert('Please correct the errors in the form before submitting.');
+      
+      // Scroll to first error
+      const firstErrorField = Object.keys(validationErrors)[0];
+      const element = document.querySelector(`[name="${firstErrorField}"]`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        element.focus();
+      }
+      
+      alert('❌ Please correct the highlighted errors in the form before submitting.');
       return;
     }
 
@@ -78,7 +90,7 @@ export default function AdminForm() {
     setResponse(null);
 
     try {
-      const res = await fetch('http://localhost:5000/api/students', {
+      const res = await fetch(`${API_BASE_URL}/api/students`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
@@ -94,19 +106,32 @@ export default function AdminForm() {
             backendErrors[err.field] = err.message;
           });
           setErrors(backendErrors);
-          alert('Please correct the highlighted errors in the form.');
+          
+          // Scroll to first error
+          const firstErrorField = Object.keys(backendErrors)[0];
+          const element = document.querySelector(`[name="${firstErrorField}"]`);
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            element.focus();
+          }
+          
+          alert('❌ Validation failed. Please check the highlighted fields:\n\n' + 
+                data.errors.map(e => `• ${e.message}`).join('\n'));
         } else if (data.field) {
           // Handle duplicate field error
           setErrors({ [data.field]: data.message });
-          alert(data.message);
+          alert('❌ ' + data.message);
         } else {
-          alert(data.message || 'Failed to register student');
+          alert('❌ ' + (data.message || 'Failed to register student'));
         }
         return;
       }
 
       setResponse(data);
-      alert('✅ Student registered successfully!');
+      alert('✅ Student registered successfully!\n\nStudent ID: ' + data.data.studentId);
+      
+      // Scroll to top to show QR code
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       
       // Reset form
       setFormData({
@@ -124,7 +149,8 @@ export default function AdminForm() {
         internshipDuration: '',
       });
     } catch (err) {
-      alert('Network error: Unable to connect to server. Please try again.');
+      console.error('Network error:', err);
+      alert('❌ Network error: Unable to connect to server. Please ensure the backend is running.');
     } finally {
       setLoading(false);
     }
@@ -405,7 +431,6 @@ export default function AdminForm() {
                   className="w-48 h-48 border-2 border-gray-300 rounded"
                 />
                 <a
-                
                   href={response.data.qrCodeUrl}
                   download={`student-${response.data.studentId}-qr.png`}
                   className="inline-block mt-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"

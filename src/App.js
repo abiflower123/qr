@@ -7,8 +7,13 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Home page - verification with manual ID entry */}
         <Route path="/" element={<VerificationPage />} />
+        
+        {/* QR code scan route - automatically loads student data */}
         <Route path="/:studentId" element={<VerificationPage />} />
+        
+        {/* Admin registration form */}
         <Route path="/admin" element={<AdminForm />} />
       </Routes>
     </BrowserRouter>
