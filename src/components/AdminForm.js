@@ -57,9 +57,9 @@ export default function AdminForm() {
       newErrors.dateOfBirth = 'Age must be between 16 and 50 years';
     }
 
-    // Duration validation
-    if (!/^\d+\s*(weeks?|months?|days?)$/i.test(formData.internshipDuration)) {
-      newErrors.internshipDuration = 'Duration must be like "6 weeks" or "2 months"';
+    // Internship Duration - just check if it's not empty
+    if (!formData.internshipDuration || formData.internshipDuration.trim().length < 2) {
+      newErrors.internshipDuration = 'Please enter internship duration (e.g., "3 months", "6 weeks", "45 days")';
     }
 
     return newErrors;
@@ -382,7 +382,7 @@ export default function AdminForm() {
 
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Internship Duration * (e.g., "6 weeks" or "2 months")
+              Internship Duration *
             </label>
             <input
               type="text"
@@ -391,11 +391,14 @@ export default function AdminForm() {
               onChange={handleChange}
               required
               className={getInputClass('internshipDuration')}
-              placeholder="6 weeks"
+              placeholder="e.g., 3 months, 6 weeks, 45 days, 1 year"
             />
             {errors.internshipDuration && (
               <p className="text-red-600 text-sm mt-1">⚠️ {errors.internshipDuration}</p>
             )}
+            <p className="text-xs text-gray-500 mt-1">
+              💡 You can enter any duration format (e.g., "3 months", "6 weeks", "45 days", "1 year")
+            </p>
           </div>
 
           <button
@@ -431,6 +434,7 @@ export default function AdminForm() {
                   className="w-48 h-48 border-2 border-gray-300 rounded"
                 />
                 <a
+                
                   href={response.data.qrCodeUrl}
                   download={`student-${response.data.studentId}-qr.png`}
                   className="inline-block mt-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
